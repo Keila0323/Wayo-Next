@@ -10,14 +10,14 @@ const CITIES: Record<string, string[]> = {
 };
 
 const VIBES = [
-  { label: "🏖️ Beach & Sun", value: "beach" },
-  { label: "🍽️ Foodie", value: "foodie" },
-  { label: "🎉 Nightlife", value: "nightlife" },
+  { label: "🏖️ Beach & Sun",       value: "beach" },
+  { label: "🍽️ Foodie",            value: "foodie" },
+  { label: "🎉 Nightlife",          value: "nightlife" },
   { label: "🏛️ Culture & History", value: "culture" },
-  { label: "🌿 Nature & Outdoors", value: "nature" },
-  { label: "💆 Relaxation", value: "relaxation" },
-  { label: "🧗 Adventure", value: "adventure" },
-  { label: "🛍️ Shopping", value: "shopping" },
+  { label: "🌿 Nature",             value: "nature" },
+  { label: "💆 Relaxation",         value: "relaxation" },
+  { label: "🧗 Adventure",          value: "adventure" },
+  { label: "🛍️ Shopping",          value: "shopping" },
 ];
 
 interface Props {
@@ -27,15 +27,15 @@ interface Props {
 
 export default function PlannerForm({ onSubmit, loading }: Props) {
   const [destination, setDestination] = useState("");
-  const [city, setCity] = useState("");
-  const [checkIn, setCheckIn] = useState("");
-  const [checkOut, setCheckOut] = useState("");
-  const [groupType, setGroupType] = useState("");
-  const [budget, setBudget] = useState("");
+  const [city, setCity]               = useState("");
+  const [checkIn, setCheckIn]         = useState("");
+  const [checkOut, setCheckOut]       = useState("");
+  const [groupType, setGroupType]     = useState("");
+  const [budget, setBudget]           = useState("");
   const [accommodation, setAccommodation] = useState("");
-  const [vibes, setVibes] = useState<string[]>([]);
+  const [vibes, setVibes]             = useState<string[]>([]);
 
-  const today = new Date().toISOString().split("T")[0];
+  const today  = new Date().toISOString().split("T")[0];
   const cities = destination ? CITIES[destination] || [] : [];
 
   const toggleVibe = (v: string) =>
@@ -54,58 +54,82 @@ export default function PlannerForm({ onSubmit, loading }: Props) {
     onSubmit({ destination, city, check_in: checkIn, check_out: checkOut, group_type: groupType, budget, accommodation, vibes });
   };
 
-  const selectClass = "w-full px-3.5 py-3 rounded-[10px] border border-[#E5E5E5] bg-[#FDF6EE] text-[#2C2C2C] text-[0.95rem] font-inter focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/10 focus:bg-white transition-all appearance-none";
-  const labelClass = "block text-[0.78rem] font-semibold text-[#5A5A5A] uppercase tracking-wide mb-1.5";
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay: 0.3, ease: "easeOut" }}
-      className="relative z-10 max-w-[820px] mx-auto -mt-14 px-5 pb-16"
-    >
-      <div className="bg-white/97 backdrop-blur-xl rounded-card shadow-glass px-10 py-10">
-        <h2 className="font-playfair text-[1.6rem] text-[#2C2C2C] mb-1">Where are you headed?</h2>
-        <p className="text-[#5A5A5A] text-[0.95rem] mb-8">Tell us about your trip and we'll find the best local spots.</p>
+    <section id="planner-form" className="relative z-10 w-full flex justify-center px-5 pb-20" style={{ marginTop: "-56px" }}>
+      <motion.div
+        initial={{ opacity: 0, y: 48 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className="glass-card w-full max-w-[780px] px-10 py-12"
+        style={{ maxWidth: "780px" }}
+      >
+        {/* Form heading */}
+        <div className="mb-10">
+          <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.75rem", fontWeight: 700, color: "var(--text-dark)", marginBottom: "8px" }}>
+            Where are you headed?
+          </h2>
+          <p style={{ fontSize: "0.975rem", color: "var(--text-mid)", fontWeight: 400 }}>
+            Tell us about your trip and we'll find the best local spots for you.
+          </p>
+        </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1">
 
-            {/* Destination */}
+          {/* Row 1 — Country + City */}
+          <div className="grid grid-cols-2 gap-6 mb-6" style={{ gridTemplateColumns: "1fr 1fr" }}>
             <div>
-              <label className={labelClass}>Country</label>
-              <select className={selectClass} value={destination} onChange={e => { setDestination(e.target.value); setCity(""); }}>
+              <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-light)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "8px" }}>
+                Country
+              </label>
+              <select
+                className="wayo-input"
+                value={destination}
+                onChange={e => { setDestination(e.target.value); setCity(""); }}
+              >
                 <option value="">Select country</option>
                 {Object.keys(CITIES).map(c => <option key={c}>{c}</option>)}
               </select>
             </div>
-
-            {/* City */}
             <div>
-              <label className={labelClass}>City</label>
-              <select className={selectClass} value={city} onChange={e => setCity(e.target.value)} disabled={!destination}>
+              <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-light)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "8px" }}>
+                City
+              </label>
+              <select className="wayo-input" value={city} onChange={e => setCity(e.target.value)} disabled={!destination}>
                 <option value="">Select city</option>
                 {cities.map(c => <option key={c}>{c}</option>)}
               </select>
             </div>
+          </div>
 
-            {/* Check-in */}
+          {/* Row 2 — Dates */}
+          <div className="grid grid-cols-2 gap-6 mb-6" style={{ gridTemplateColumns: "1fr 1fr" }}>
             <div>
-              <label className={labelClass}>Check-in</label>
-              <input type="date" className={selectClass} min={today} value={checkIn}
-                onChange={e => { setCheckIn(e.target.value); if (checkOut && e.target.value >= checkOut) setCheckOut(""); }} />
+              <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-light)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "8px" }}>
+                Check-in
+              </label>
+              <input
+                type="date"
+                className="wayo-input"
+                min={today}
+                value={checkIn}
+                onChange={e => { setCheckIn(e.target.value); if (checkOut && e.target.value >= checkOut) setCheckOut(""); }}
+              />
             </div>
-
-            {/* Check-out */}
             <div>
-              <label className={labelClass}>Check-out</label>
-              <input type="date" className={selectClass} min={checkIn || today} value={checkOut} onChange={e => setCheckOut(e.target.value)} />
+              <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-light)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "8px" }}>
+                Check-out
+              </label>
+              <input type="date" className="wayo-input" min={checkIn || today} value={checkOut} onChange={e => setCheckOut(e.target.value)} />
             </div>
+          </div>
 
-            {/* Group type */}
+          {/* Row 3 — Group + Budget */}
+          <div className="grid grid-cols-2 gap-6 mb-6" style={{ gridTemplateColumns: "1fr 1fr" }}>
             <div>
-              <label className={labelClass}>Who's going?</label>
-              <select className={selectClass} value={groupType} onChange={e => setGroupType(e.target.value)}>
+              <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-light)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "8px" }}>
+                Who&apos;s going?
+              </label>
+              <select className="wayo-input" value={groupType} onChange={e => setGroupType(e.target.value)}>
                 <option value="">Select</option>
                 <option>Solo</option>
                 <option>Couple</option>
@@ -114,56 +138,59 @@ export default function PlannerForm({ onSubmit, loading }: Props) {
                 <option>Group</option>
               </select>
             </div>
-
-            {/* Budget */}
             <div>
-              <label className={labelClass}>Budget</label>
-              <select className={selectClass} value={budget} onChange={e => setBudget(e.target.value)}>
+              <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-light)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "8px" }}>
+                Budget
+              </label>
+              <select className="wayo-input" value={budget} onChange={e => setBudget(e.target.value)}>
                 <option value="">Select</option>
                 <option>Budget ($)</option>
                 <option>Moderate ($$)</option>
                 <option>Luxury ($$$)</option>
               </select>
             </div>
+          </div>
 
-            {/* Accommodation */}
-            <div className="col-span-2 max-sm:col-span-1">
-              <label className={labelClass}>Accommodation (optional)</label>
-              <input type="text" placeholder="e.g. Hard Rock Hotel, Airbnb in Zona Colonial..." className={selectClass} value={accommodation} onChange={e => setAccommodation(e.target.value)} />
-            </div>
+          {/* Accommodation */}
+          <div className="mb-8">
+            <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-light)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "8px" }}>
+              Accommodation <span style={{ textTransform: "none", fontWeight: 400, fontSize: "0.75rem" }}>(optional)</span>
+            </label>
+            <input
+              type="text"
+              className="wayo-input"
+              placeholder="e.g. Hard Rock Hotel, Airbnb in Zona Colonial..."
+              value={accommodation}
+              onChange={e => setAccommodation(e.target.value)}
+            />
+          </div>
 
-            {/* Vibes */}
-            <div className="col-span-2 max-sm:col-span-1">
-              <label className={labelClass}>Your vibe</label>
-              <div className="flex flex-wrap gap-2.5 mt-1">
-                {VIBES.map(v => (
-                  <button
-                    key={v.value}
-                    type="button"
-                    onClick={() => toggleVibe(v.value)}
-                    className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[0.88rem] font-medium border transition-all select-none cursor-pointer
-                      ${vibes.includes(v.value)
-                        ? "bg-teal border-teal text-white"
-                        : "bg-[#FDF6EE] border-[#E5E5E5] text-[#5A5A5A] hover:border-teal hover:text-teal"
-                      }`}
-                  >
-                    {v.label}
-                  </button>
-                ))}
-              </div>
+          {/* Vibes */}
+          <div className="mb-10">
+            <label style={{ display: "block", fontSize: "0.78rem", fontWeight: 600, color: "var(--text-light)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "12px" }}>
+              Your vibe
+            </label>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+              {VIBES.map(v => (
+                <button
+                  key={v.value}
+                  type="button"
+                  onClick={() => toggleVibe(v.value)}
+                  className={`vibe-chip ${vibes.includes(v.value) ? "active" : ""}`}
+                >
+                  {v.label}
+                </button>
+              ))}
             </div>
           </div>
 
           {/* Submit */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full mt-8 py-4 bg-teal hover:bg-teal-dark disabled:bg-gray-300 text-white font-bold text-[1rem] tracking-wide rounded-[10px] transition-all active:scale-[0.99] cursor-pointer disabled:cursor-not-allowed"
-          >
+          <button type="submit" className="submit-btn" disabled={loading}>
             {loading ? "Finding your spots..." : "Explore This Destination ✦"}
           </button>
+
         </form>
-      </div>
-    </motion.div>
+      </motion.div>
+    </section>
   );
 }

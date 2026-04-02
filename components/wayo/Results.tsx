@@ -31,10 +31,6 @@ interface TransportData { options?: string[]; tip?: string; }
 interface ResultsData {
   city?: string;
   destination?: string;
-  group_type?: string;
-  budget?: string;
-  check_in?: string;
-  check_out?: string;
   weather?: unknown[];
   transport?: TransportData;
   tips?: string[];
@@ -52,95 +48,121 @@ export default function Results({ data, payload }: { data: ResultsData; payload:
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 32 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-      className="relative z-10 max-w-[860px] mx-auto px-5 pb-24"
+      transition={{ duration: 0.65 }}
+      className="relative z-10 w-full flex flex-col items-center px-5 pb-24"
     >
-      {/* Header */}
-      <div className="text-center mb-8">
-        <h2 className="font-playfair text-[2rem] font-bold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)] mb-2">
-          {data.city || (payload.city as string)}
-        </h2>
-        <p className="text-white/80 text-[0.95rem] drop-shadow">
-          {payload.group_type as string} · {payload.budget as string} · {payload.check_in as string} → {payload.check_out as string}
-        </p>
-      </div>
+      <div className="w-full" style={{ maxWidth: "860px" }}>
 
-      {/* Weather */}
-      <WeatherStrip weather={(data.weather || []) as { day: string; icon: string; temp: number }[]} />
-
-      {/* Category tabs */}
-      <div className="flex gap-3 mb-4 flex-wrap">
-        {(Object.entries(CATEGORY_CONFIG) as [CategoryKey, typeof CATEGORY_CONFIG[CategoryKey]][]).map(([key, cat]) => (
-          <button
-            key={key}
-            onClick={() => {
-              setActiveCat(key);
-              setActiveSub(CATEGORY_CONFIG[key].subcategories[0].key);
+        {/* Destination header */}
+        <div className="text-center mb-10 pt-4">
+          <h2
+            style={{
+              fontFamily: "'Playfair Display', serif",
+              fontSize: "clamp(1.8rem, 5vw, 2.6rem)",
+              fontWeight: 700,
+              color: "#fff",
+              textShadow: "0 2px 16px rgba(0,0,0,0.4)",
+              marginBottom: "10px",
             }}
-            className={`px-6 py-3 rounded-full text-[0.95rem] font-semibold border-2 backdrop-blur-md transition-all
-              ${activeCat === key
-                ? "bg-teal border-teal text-white shadow-teal"
-                : "bg-white/15 border-white/60 text-white hover:bg-white/25 hover:border-white/80"}`}
           >
-            {cat.icon} {cat.label}
-          </button>
-        ))}
-      </div>
+            {data.city || (payload.city as string)}
+          </h2>
+          <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "0.95rem" }}>
+            {payload.group_type as string} · {payload.budget as string} · {payload.check_in as string} → {payload.check_out as string}
+          </p>
+        </div>
 
-      {/* Subcategory tabs */}
-      <div className="flex gap-2 mb-6 flex-wrap">
-        {catConfig.subcategories.map(s => (
-          <button
-            key={s.key}
-            onClick={() => setActiveSub(s.key)}
-            className={`px-4 py-2 rounded-full text-[0.85rem] font-medium border backdrop-blur-md transition-all
-              ${activeSub === s.key
-                ? "bg-sand border-sand text-white shadow-sand"
-                : "bg-white/10 border-white/40 text-white/85 hover:bg-white/20 hover:text-white"}`}
+        {/* Weather */}
+        <WeatherStrip weather={(data.weather || []) as { day: string; icon: string; temp: number }[]} />
+
+        {/* Category tabs */}
+        <div style={{ display: "flex", gap: "12px", marginBottom: "16px", flexWrap: "wrap" }}>
+          {(Object.entries(CATEGORY_CONFIG) as [CategoryKey, typeof CATEGORY_CONFIG[CategoryKey]][]).map(([key, cat]) => (
+            <button
+              key={key}
+              className={`cat-tab ${activeCat === key ? "active" : ""}`}
+              onClick={() => {
+                setActiveCat(key);
+                setActiveSub(CATEGORY_CONFIG[key].subcategories[0].key);
+              }}
+            >
+              {cat.icon} {cat.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Subcategory tabs */}
+        <div style={{ display: "flex", gap: "8px", marginBottom: "24px", flexWrap: "wrap" }}>
+          {catConfig.subcategories.map(s => (
+            <button
+              key={s.key}
+              className={`sub-tab ${activeSub === s.key ? "active" : ""}`}
+              onClick={() => setActiveSub(s.key)}
+            >
+              {s.icon} {s.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Carousel */}
+        <div style={{ marginBottom: "32px" }}>
+          <Carousel items={items as Parameters<typeof Carousel>[0]["items"]} />
+        </div>
+
+        {/* Transport */}
+        {transport.options && (
+          <div
+            style={{
+              background: "linear-gradient(135deg, var(--teal), var(--teal-dark))",
+              borderRadius: "20px",
+              padding: "28px 32px",
+              marginBottom: "20px",
+              color: "#fff",
+            }}
           >
-            {s.icon} {s.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Cards carousel */}
-      <div className="mb-8">
-        <Carousel items={items as Parameters<typeof Carousel>[0]["items"]} />
-      </div>
-
-      {/* Transport */}
-      {transport.options && (
-        <div className="bg-gradient-to-br from-teal to-teal-dark rounded-card p-6 mb-6 text-white">
-          <h3 className="text-[0.9rem] font-bold uppercase tracking-wider mb-3 opacity-90">
-            🚗 Getting Around {data.city || (payload.city as string)}
-          </h3>
-          <div className="flex flex-wrap gap-2 mb-3">
-            {transport.options.map((o: string, i: number) => (
-              <span key={i} className="bg-white/20 rounded-full px-3 py-1 text-[0.82rem] font-medium">{o}</span>
-            ))}
+            <h3 style={{ fontSize: "0.85rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.12em", opacity: 0.85, marginBottom: "14px" }}>
+              🚗 Getting Around {data.city || (payload.city as string)}
+            </h3>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "14px" }}>
+              {transport.options.map((o: string, i: number) => (
+                <span key={i} style={{ background: "rgba(255,255,255,0.18)", borderRadius: "100px", padding: "6px 14px", fontSize: "0.82rem", fontWeight: 500 }}>
+                  {o}
+                </span>
+              ))}
+            </div>
+            {transport.tip && (
+              <p style={{ fontSize: "0.875rem", opacity: 0.82, fontStyle: "italic" }}>💡 {transport.tip}</p>
+            )}
           </div>
-          {transport.tip && <p className="text-[0.875rem] opacity-85 italic">💡 {transport.tip}</p>}
-        </div>
-      )}
+        )}
 
-      {/* Tips */}
-      {data.tips?.length ? (
-        <div className="bg-gradient-to-br from-[#FFF8F0] to-[#FDF6EE] border border-[#F0E0C0] rounded-card p-7">
-          <h3 className="font-playfair text-[1.1rem] text-earth mb-4">
-            ✦ Local Tips for {data.city || (payload.city as string)}
-          </h3>
-          <ul className="flex flex-col gap-2.5">
-            {data.tips.map((tip, i) => (
-              <li key={i} className="flex items-start gap-2.5 text-[0.9rem] text-[#5A5A5A] leading-relaxed">
-                <span className="text-sand text-[0.7rem] mt-1 flex-shrink-0">✦</span>
-                {tip}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+        {/* Tips */}
+        {data.tips?.length ? (
+          <div
+            style={{
+              background: "linear-gradient(135deg, #FFF8F0, #FDF6EE)",
+              border: "1px solid #F0E0C0",
+              borderRadius: "20px",
+              padding: "28px 32px",
+            }}
+          >
+            <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: "1.15rem", color: "var(--earth)", marginBottom: "18px" }}>
+              ✦ Local Tips for {data.city || (payload.city as string)}
+            </h3>
+            <ul style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              {data.tips.map((tip, i) => (
+                <li key={i} style={{ display: "flex", gap: "10px", fontSize: "0.9rem", color: "var(--text-mid)", lineHeight: 1.65 }}>
+                  <span style={{ color: "var(--sand)", fontSize: "0.65rem", marginTop: "5px", flexShrink: 0 }}>✦</span>
+                  {tip}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+      </div>
     </motion.div>
   );
 }
